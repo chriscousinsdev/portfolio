@@ -4,7 +4,11 @@
 	let { onClickHandler, rotation, offset = 12, label }: { onClickHandler: () => void, rotation: number, offset?: number, label?: string } = $props();
 </script>
 
-<button onclick={onClickHandler} class="fixed -translate-x-1/2 left-1/2 bottom-10 flex flex-col items-center justify-center z-50" style="bottom: {offset}px">
+<button 
+    onclick={onClickHandler} 
+    class="fixed -translate-x-1/2 left-1/2 z-50 flex flex-col items-center justify-center" 
+    style={`bottom: calc(env(safe-area-inset-bottom) + ${offset}px);`}
+>
     <span>{label}</span>
     <img 
         alt="a down arrow"src={arrow_forward}

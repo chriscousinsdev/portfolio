@@ -8,15 +8,15 @@
     import { page } from '$app/stores';
 	import { afterNavigate } from '$app/navigation';
 
-    const computer = '/assets/computer.png'
-    const bio = '/assets/bio.png'
-    const books = '/assets/books.png'
-    const linkedin = '/assets/linkedin.png'
-    const email = '/assets/mail.png'
-    const github = '/assets/github.png'
-    const cv = '/assets/cv.png'
+    const computer_icon = '/assets/computer.png'
+    const bio_icon = '/assets/bio.png'
+    const books_icon = '/assets/books.png'
+    const linkedin_icon = '/assets/linkedin.png'
+    const email_icon = '/assets/mail.png'
+    const github_icon = '/assets/github.png'
+    const cv_icon = '/assets/cv.png'
 
-    const words = ["developer", "student", "tutor"]
+    const words = ["software engineer", "solving problems", "debugging code"]
     const TYPING_SPEED = 110;
     const DELETING_SPEED = 50;
     const FINISHED_DELAY = 4000;
@@ -157,55 +157,58 @@
 <div class="flex flex-col min-h-screen z-0 scroll-smooth scrollbar-hidden relative touch-pinch-zoom" bind:this={sectionContainer}>
     <MovePageArrow onClickHandler={handleArrowForwardClick} rotation={rotation}/>
     <!-- first section, fullpage, landing -->
-    <section class="h-screen flex flex-col lg:flex-row justify-center items-center translate-y-[-88px] lg:space-x-8 relative z-0 pointer-events-none">
-        <div class="bg-tv aspect-square w-32 lg:w-72 blur-[100px] absolute top-1/2 left-1/2 lg:left-1/4 -translate-x-1/2 -translate-y-1/2 lg:-mt-6 lg:ml-6"></div>
-        <img alt="a large computer" src={computer} class="w-[300px] lg:w-[575px] relative z-10"/>
-        <div class="flex flex-col space-y-4 mt-[-24px]">
+    <section class="min-h-[100svh] pb-20 xl:pb-24 flex flex-col xl:flex-row justify-center items-center xl:gap-x-20 relative z-0 pointer-events-none">
+        <div class="bg-tv aspect-square w-32 lg:w-72 blur-[100px] absolute top-1/2 left-1/2 xl:left-1/4 -translate-x-1/2 -translate-y-1/2 xl:-mt-6 -mt-28 xl:ml-6"></div>
+        <img alt="a large computer" src={computer_icon} class="w-[min(80vw,575px)] relative z-10"/>
+        <div class="flex flex-col gap-y-4 -mt-2 lg:mt-0 text-center lg:text-left">
             <h1>chriscousinsdev</h1>
             <div class="flex items-end justify-center lg:items-center lg:justify-start">
-                <h2 bind:this={typedText} class="h-8 lg:h-16">developer.</h2>
+                <h2 bind:this={typedText} class="h-8 lg:h-16">software engineer.</h2>
                 <span class="w-[1ch] animate-blink text-xl lg:text-5xl">|</span>
             </div>
         </div>
     </section>
     <!-- second section, fullpage, about me and my work subsections -->
-    <section class="grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr] grid-rows-[1fr_1fr_1fr_1fr] lg:grid-rows-2 h-svh lg:h-screen pb-10 pt-6 lg:pt-10 lg:space-x-16">
-        <div class="flex flex-col justify-center space-y-2 order-0 lg:order-1 items-center lg:items-end">
+    <section class="grid grid-cols-1 xl:grid-cols-2 xl:grid-rows-2 gap-y-6 xl:gap-y-0 xl:gap-x-20 min-h-[100svh] py-10">
+        <div class="flex flex-col justify-center space-y-2 order-0 xl:order-1 items-center xl:items-end">
             <h3>about me</h3>
             <h5>some of my skills & interests</h5>
         </div>
-        <div class="flex items-center justify-center lg:justify-start order-1 lg:order-0">
-            <img alt="a block of code" src={bio} class="w-[365px] lg:w-[700px]"/>
+        <div class="flex items-center justify-center xl:justify-start order-1 xl:order-0">
+            <img alt="a block of code" src={bio_icon} class="w-[min(90vw,700px)]"/>
         </div>
-        <div class="order-2 flex flex-col justify-center items-center lg:items-end space-y-2">
+        <div class="order-2 flex flex-col justify-center items-center xl:items-end space-y-2">
             <h3>my work</h3>
             <h5>current and past projects</h5>
         </div>
-        <div class="order-3 lg:order-2 flex items-center justify-center lg:justify-start">
+        <div class="order-3 xl:order-2 flex items-center justify-center xl:justify-start">
             <a href="work">
-                <img alt="a stack of books" src={books} class="w-[200px] lg:w-[300px]"/>
+                <img alt="a stack of books" src={books_icon} class="w-[min(60vw,300px)]"/>
             </a>
         </div>
     </section>
     <!-- third section, halfpage, links subsection -->
-    <section class="grid grid-cols-1 grid-rows-[0.4fr_1fr] lg:grid-rows-1 lg:grid-cols-[0.9fr_1.1fr] h-[50svh] lg:h-[50vh]">
-        <div class="grid grid-cols-[0.3fr_0.4fr] lg:grid-cols-[0.2fr_1fr] gap-6 gap-y-40 items-center order-1 lg:order-0 -mt-10">
-            <div class="flex flex-col space-y-4 items-end lg:h-[192px] lg:justify-between lg:py-1">
-                <img alt="linkedin icon" src={linkedin} class="h-7 aspect-square"/>
-                <img alt="mail icon" src={email} class="h-7 aspect-square"/>
-                <img alt="github icon" src={github} class="h-7 aspect-square"/>
-                <img alt="cv icon" src={cv} class="h-7 aspect-square"/>
+    <section class="min-h-[50svh] flex items-center justify-center px-6">
+        <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-y-10 lg:gap-y-0 lg:gap-x-20 items-center">
+            <div class="flex flex-col items-center text-center md:items-end md:text-right" id="links" bind:this={linksContainer}>
+                <h3 class="leading-none">my links</h3>
+                <h5 class="mt-2">feel free to reach out</h5>
             </div>
-            <div class="flex flex-col space-y-4 order-0 lg:order-1 lg:h-[192px]">
-                <h4><a href="https://www.linkedin.com/in/chriscousinsdev/" target="_blank">linkedin</a></h4>
-                <h4><a href="mailto:chriscousinsdev@gmail.com" target="_blank">email</a></h4>
-                <h4><a href="https://github.com/chriscousinsdev" target="_blank">github</a></h4>
-                <h4><a href="mailto:chriscousinsdev@gmail.com" target="_blank">cv (on request)</a></h4>
+            <div class="flex justify-center md:justify-start">
+                <div class="grid grid-cols-[auto_1fr] gap-x-5 sm:gap-x-6 gap-y-5 sm:gap-y-6 items-center">
+                    <img src={linkedin_icon} alt="LinkedIn" class="w-7 h-7 sm:w-8 sm:h-8" />
+                    <a href="https://www.linkedin.com/in/chriscousinsdev/" class="text-xl sm:text-2xl font-bold">linkedin</a>
+
+                    <img src={email_icon} alt="Email" class="w-7 h-7 sm:w-8 sm:h-8" />
+                    <a href="mailto:chriscousinsdev@gmail.com" class="text-xl sm:text-2xl font-bold">email</a>
+
+                    <img src={github_icon} alt="GitHub" class="w-7 h-7 sm:w-8 sm:h-8" />
+                    <a href="https://github.com/chriscousinsdev" class="text-xl sm:text-2xl font-bold">github</a>
+
+                    <img src={cv_icon} alt="CV" class="w-7 h-7 sm:w-8 sm:h-8" />
+                    <a href="mailto:chriscousinsdev@gmail.com" class="text-xl sm:text-2xl font-bold">cv (on request)</a>
+                </div>
             </div>
-        </div>
-        <div class="flex flex-col justify-center space-y-2 -mt-3 items-center lg:items-end" id="links" bind:this={linksContainer}>
-            <h3>my links</h3>
-            <h5>feel free to reach out</h5>
         </div>
     </section>
 </div>
