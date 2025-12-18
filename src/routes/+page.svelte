@@ -16,7 +16,7 @@
     const github_icon = '/assets/github.png'
     const cv_icon = '/assets/cv.png'
 
-    const words = ["software engineer", "solving problems", "debugging code"]
+    const phrases = ["software engineer", "solving problems", "debugging code"]
     const TYPING_SPEED = 110;
     const DELETING_SPEED = 50;
     const FINISHED_DELAY = 4000;
@@ -119,7 +119,7 @@
     let isDeleting = false;
 
     const typeWords = () => {
-        const currentWord = words[wordIndex] + '.';
+        const currentWord = phrases[wordIndex] + '.';
         if (!isDeleting) {
             charIndex++;
             if (charIndex === currentWord.length) {
@@ -133,7 +133,7 @@
             if (charIndex >= 0) charIndex--;
             else {
                 isDeleting = false;
-                wordIndex = (wordIndex + 1) % words.length;
+                wordIndex = (wordIndex + 1) % phrases.length;
                 setTimeout(() => {
                     typeWords()
                 }, START_DELAY)
@@ -143,11 +143,11 @@
 
         const partialText = currentWord.slice(0, charIndex + 1);
         if (!typedText) return;
-        if (partialText.endsWith('.')) {
-            typedText.innerHTML = partialText.slice(0, -1) + `<span class="text-cyanblue">.</span>`;
-        } else {
-            typedText.textContent = partialText;
-        }
+
+        const words = partialText.split(" ")
+        const firstWord = words[0] ?? ""
+        const secondWord = words[1] ?? ""
+        typedText.innerHTML = `${firstWord} <span class="text-cyanblue">${secondWord}</span>`
 
         let delay = isDeleting ? DELETING_SPEED : TYPING_SPEED;
         setTimeout(typeWords, delay);
@@ -157,7 +157,7 @@
 <div class="flex flex-col min-h-screen z-0 scroll-smooth scrollbar-hidden relative touch-pinch-zoom" bind:this={sectionContainer}>
     <MovePageArrow onClickHandler={handleArrowForwardClick} rotation={rotation}/>
     <!-- first section, fullpage, landing -->
-    <section class="min-h-[100svh] pb-20 xl:pb-24 flex flex-col xl:flex-row justify-center items-center xl:gap-x-20 relative z-0 pointer-events-none">
+    <section class="min-h-[100dvh] pb-20 xl:pb-24 flex flex-col xl:flex-row justify-center items-center xl:gap-x-20 relative z-0 pointer-events-none">
         <div class="bg-tv aspect-square w-32 lg:w-72 blur-[100px] absolute top-1/2 left-1/2 xl:left-1/4 -translate-x-1/2 -translate-y-1/2 xl:-mt-6 -mt-28 xl:ml-6"></div>
         <img alt="a large computer" src={computer_icon} class="w-[min(80vw,575px)] relative z-10"/>
         <div class="flex flex-col gap-y-4 -mt-2 lg:mt-0 text-center lg:text-left">
@@ -169,13 +169,13 @@
         </div>
     </section>
     <!-- second section, fullpage, about me and my work subsections -->
-    <section class="grid grid-cols-1 xl:grid-cols-2 xl:grid-rows-2 gap-y-6 xl:gap-y-0 xl:gap-x-20 min-h-[100svh] py-10">
+    <section class="grid grid-cols-1 xl:grid-cols-2 xl:grid-rows-2 gap-y-6 xl:gap-y-0 xl:gap-x-20 min-h-[100dvh]">
         <div class="flex flex-col justify-center space-y-2 order-0 xl:order-1 items-center xl:items-end">
             <h3>about me</h3>
             <h5>some of my skills & interests</h5>
         </div>
         <div class="flex items-center justify-center xl:justify-start order-1 xl:order-0">
-            <img alt="a block of code" src={bio_icon} class="w-[min(90vw,700px)]"/>
+            <img alt="a block of code" src={bio_icon} class="w-[min(80vw,575px)]"/>
         </div>
         <div class="order-2 flex flex-col justify-center items-center xl:items-end space-y-2">
             <h3>my work</h3>
@@ -188,13 +188,13 @@
         </div>
     </section>
     <!-- third section, halfpage, links subsection -->
-    <section class="min-h-[50svh] flex items-center justify-center px-6">
+    <section class="min-h-[50dvh] flex items-center justify-center px-6">
         <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-y-10 lg:gap-y-0 lg:gap-x-20 items-center">
-            <div class="flex flex-col items-center text-center md:items-end md:text-right" id="links" bind:this={linksContainer}>
+            <div class="flex flex-col items-center text-center lg:items-end lg:text-right" id="links" bind:this={linksContainer}>
                 <h3 class="leading-none">my links</h3>
                 <h5 class="mt-2">feel free to reach out</h5>
             </div>
-            <div class="flex justify-center md:justify-start">
+            <div class="flex justify-center lg:justify-start">
                 <div class="grid grid-cols-[auto_1fr] gap-x-5 sm:gap-x-6 gap-y-5 sm:gap-y-6 items-center">
                     <img src={linkedin_icon} alt="LinkedIn" class="w-7 h-7 sm:w-8 sm:h-8" />
                     <a href="https://www.linkedin.com/in/chriscousinsdev/" class="text-xl sm:text-2xl font-bold">linkedin</a>
