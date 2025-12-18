@@ -10,7 +10,7 @@
     ]
 </script>
 
-<div class="w-full flex flex-wrap justify-center gap-x-10 gap-y-3 py-6">
+<div class="fixed bottom-0 left-0 z-50 flex flex-wrap justify-start gap-x-10 gap-y-3 px-6 pb-3 [backface-visibility:hidden]">
     {#each footerItems as footerItem}
     <a href={footerItem.link}>
         <div class="flex justify-center items-center space-x-1">

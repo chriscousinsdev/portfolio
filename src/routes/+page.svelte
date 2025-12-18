@@ -5,7 +5,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
     import MovePageArrow from '$lib/components/MovePageArrow.svelte';
-    import { page } from '$app/stores';
+    import { page } from '$app/state';
 	import { afterNavigate } from '$app/navigation';
 
     const computer_icon = '/assets/computer.png'
@@ -25,8 +25,8 @@
     let sectionContainer: HTMLDivElement;
     let linksContainer: HTMLDivElement;
     let sections: NodeListOf<HTMLElement>;
-    let currentSection = $page.state.links ? 2 : 0;
-    let rotation = $page.state.links ? 180 : 0;
+    let currentSection = page.state.links ? 2 : 0;
+    let rotation = page.state.links ? 180 : 0;
     let isScrolling = false;
     let startPointerY = 0;
 
@@ -40,7 +40,7 @@
     
     afterNavigate(() => {
         // check links state and scroll to section if true
-        if ($page.state.links) {
+        if (page.state.links) {
             linksContainer.scrollIntoView({ behavior: 'smooth' });
             rotation = 180;
             currentSection = 2;
