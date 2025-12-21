@@ -1,193 +1,208 @@
+<svelte:head>
+    <title>chriscousinsdev</title> 
+</svelte:head>
+
 <script lang="ts">
 	import { onMount } from "svelte";
-	import TechnologyBanner from "$lib/components/TechnologyBanner.svelte";
-	import Footer from "$lib/components/Footer.svelte";
 	import MovePageArrow from "$lib/components/MovePageArrow.svelte";
 
-    // technology icons
-    const mongodb = '/assets/technologies/mongodb.png'
-    const typescript = '/assets/technologies/typescript.png'
-    const nextjs = '/assets/technologies/nextjs.png'
-    const discord = '/assets/technologies/discord.png'
-    const mysql = '/assets/technologies/mysql.png'
-    const csharp = '/assets/technologies/csharp.png'
-    const unity = '/assets/technologies/unity.png'
-    const blender = '/assets/technologies/blender.png'
-    const python = '/assets/technologies/python.png'
-	
-	// project icons
-	const watchdog = '/assets/projects/watchdog.png';
-	const damageinc = '/assets/projects/damageinc.png';
-	const discord_large = '/assets/projects/discord.png';
-    const research_paper = '/assets/projects/researchpaper.png'
+	type WorkRole = {
+		title: string;
+		dateRange: string;
+	};
 
-	let currentProject = 0;
-	let isScrolling = false;
-    let startPointerY = 0;
-    let rotation = 0;
+	type WorkExperience = {
+		backgroundImagePath: string;
+		logoImagePath: string;
+		logoAltText: string;
+		companyWordmarkText?: string;
+		roles: WorkRole[];
+	};
 
-	const projects = [
-		{ 
-			title: "my current project", 
-			year: "2024-", 
-			image: { path: watchdog, size: 600 }, 
-			link: "https://watchdog.gg", 
-			description: "an alt detection system that utilizes 3rd party api's to scan players and detect ban evasion within Rust (the game)",
-            technologyBanners: [
-                { name: "MONGODB", logo: mongodb },
-                { name: "TYPESCRIPT", logo: typescript },
-                { name: "NEXTJS", logo: nextjs },
-                { name: "DISCORD API", logo: discord },
-            ]
+	const work: WorkExperience[] = [
+		{
+			backgroundImagePath: "/assets/work/dariel_background.webp",
+			logoImagePath: "/assets/work/dariel_logo.webp",
+			logoAltText: "Dariel logo",
+			roles: [
+				{
+					title: "Junior Software Engineer",
+					dateRange: "Jan 2026 - Current"
+				}
+			]
 		},
-		{ 
-			title: "voluntary work", 
-			year: "2024-", 
-			image: { path: damageinc, size: 500 }, 
-			link: "https://dmginc.gg",
-			description: "maintaining and developing new features for a full frontend, api and discord stack",
-            technologyBanners: [
-                { name: "MYSQL", logo: mysql },
-                { name: "TYPESCRIPT", logo: typescript },
-                { name: "NEXTJS", logo: nextjs },
-            ]
-		},
-		{ 
-			title: "research paper", 
-			year: "2024", 
-			image: { path: research_paper, size: 550 },
-			description: "an investigation, solution and analysis of accessibility focused 3D pathfinding",
-            technologyBanners: [
-                { name: "C#", logo: csharp },
-                { name: "UNITY", logo: unity },
-                { name: "BLENDER", logo: blender },
-            ]
-		},
-		{ 
-			title: "discord bots", 
-			year: "2022-", 
-			image: { path: discord_large, size: 500 },
-			description: "a number of utility bots for various purposes such as Rust admining, timers, notifications, and more",
-            technologyBanners: [
-                { name: "PYTHON", logo: python },
-                { name: "TYPESCRIPT", logo: typescript },
-                { name: "DISCORD API", logo: discord },
-            ]
-		},
+		{
+			backgroundImagePath: "/assets/work/l&l_background.webp",
+			logoImagePath: "/assets/work/l&l_logo.webp",
+			logoAltText: "L&L Interactive logo",
+			roles: [
+				{
+					title: "Part Time System Engineer (Remote)",
+					dateRange: "Dec 2023 - Current"
+				},
+				{
+					title: "Part Time Customer Support (Remote)",
+					dateRange: "Apr 2021 - Dec 2023"
+				}
+			]
+		}
 	];
 
-    $: label = projects[currentProject].year
+	let sectionContainer: HTMLDivElement;
+	let sections: NodeListOf<HTMLElement>;
+	let currentSection = 0;
+	let rotation = 0;
+	let isScrolling = false;
+	let startPointerY = 0;
 
 	onMount(() => {
+		sections = sectionContainer.querySelectorAll("section");
 		window.addEventListener("wheel", handleWheel, { passive: false });
-        window.addEventListener("pointermove", handlePointerMove, { passive: false })
-        window.addEventListener("pointerdown", handlePointerDown, { passive: false })
+		window.addEventListener("pointermove", handlePointerMove, { passive: false });
+		window.addEventListener("pointerdown", handlePointerDown, { passive: false });
 	});
 
-    //Mouse wheel scrolling
-	const handleWheel = (event: WheelEvent) => {
+	const handleArrowForwardClick = () => {
 		if (isScrolling) return;
+		isScrolling = true;
+        //update visible section and arrow direction
+		currentSection !== sections.length - 1 ? currentSection++ : (currentSection = 0);
+		rotation = currentSection === sections.length - 1 ? 180 : 0;
+
+		scrollToSection();
+	};
+
+	const handleWheel = (event: WheelEvent) => {
 		event.preventDefault();
+		if (isScrolling) return;
+		isScrolling = true;
 
 		if (event.deltaY > 0) {
-			// scrolling down
-			if (currentProject < projects.length - 1) currentProject++;
-        } else {
-			// scrolling up
-			if (currentProject > 0) currentProject--;
-		}
-        rotation = currentProject === projects.length - 1 ? 180 : 0;
-		isScrolling = true;
-		setTimeout(() => {
-			isScrolling = false;
-		}, 400);
-	}
-
-    //Touch screen scrolling
-    const handlePointerDown = (event: PointerEvent) => {
-        if (event.pointerType !== 'touch') return;
-        startPointerY = event.clientY;
-    }    
-    const handlePointerMove = (event: PointerEvent) => {
-        if (isScrolling || event.pointerType !== 'touch') return;
-		event.preventDefault();
-
-        const deltaY = event.clientY - startPointerY
-		if (deltaY < 0) {
-			// scrolling down
-			if (currentProject < projects.length - 1) currentProject++;
+            //scrolling down
+			if (currentSection < sections.length - 1) currentSection++;
 		} else {
-			// scrolling up
-			if (currentProject > 0) currentProject--;
+			//scrolling up
+			if (currentSection > 0) currentSection--;
 		}
 
+		rotation = currentSection === sections.length - 1 ? 180 : 0;
+		scrollToSection();
+	};
+
+	const handlePointerDown = (event: PointerEvent) => {
+		if (event.pointerType !== "touch") return;
+		startPointerY = event.clientY;
+	};
+
+	const handlePointerMove = (event: PointerEvent) => {
+		event.preventDefault();
+		if (isScrolling || event.pointerType !== "touch") return;
 		isScrolling = true;
+
+		const deltaY = event.clientY - startPointerY;
+		if (deltaY < 0) {
+			//scrolling down
+			if (currentSection < sections.length - 1) currentSection++;
+		} else {
+			//scrolling up
+			if (currentSection > 0) currentSection--;
+		}
+
+		rotation = currentSection === sections.length - 1 ? 180 : 0;
+		scrollToSection();
+	};
+
+	const scrollToSection = () => {
+		const selectedSection = sections.item(currentSection);
+		if (!selectedSection) return;
+
+		let offset = currentSection === 0 ? 88 : 0;
+
+		//scroll to relevant section taking into account navbar set
+		const rect = selectedSection.getBoundingClientRect();
+		let scrollPosition = window.scrollY + rect.top - offset;
+
+		window.scrollTo({ top: scrollPosition, behavior: "smooth" });
+
+		//debounce multiple scrolls
 		setTimeout(() => {
 			isScrolling = false;
-		}, 400);
-    }
+		}, 500);
+	};
 
-    //Arrow scrolling
-    const handleArrowForwardClick = () => {
-        if (isScrolling) return;
-        isScrolling = true;
-        //update visible section and arrow direction
-        currentProject !== projects.length - 1 ? currentProject++ : currentProject = 0
-        rotation = currentProject === projects.length - 1 ? 180 : 0;
-        setTimeout(() => {
-			isScrolling = false;
-		}, 400);
-    }
+	const getTransformClasses = (sectionIndex: number) => sectionIndex === currentSection ? "opacity-100 translate-y-0 scale-100" : "opacity-0 translate-y-6 scale-[0.98]"
 </script>
 
-<div class="flex flex-col items-center justify-start h-svh pt-10">
-    <MovePageArrow onClickHandler={handleArrowForwardClick} rotation={rotation} offset={50} label={label}/>
-    <div class="relative w-full h-[600px] overflow-hidden">
-        <div
-            class="transition-transform duration-500"
-            style={`transform: translateY(${-currentProject * 600}px)`}
-        > 
-                {#each projects as project, index} 
-                <div class="h-[600px] flex items-center lg:justify-center flex-col lg:flex-row">
-                    <div class="hidden lg:flex items-center justify-center space-x-2 opacity-100 translate-x-60">
-                        <div class="relative">
-                            <div class="w-4 h-4 rounded-full bg-offwhite"></div>
-                                {#if index === 0 || index === projects.length - 1}
-                                    <div class={`absolute ${index === 0 ? 'top-full' : 'bottom-full'} left-1/2 -translate-x-1/2 w-0.5 h-[310px] bg-offwhite`}></div>
-                                {/if}
-                                {#if index !== 0 && index !== projects.length - 1}
-                                    <div class="absolute top-full left-1/2 -translate-x-1/2 w-0.5 h-[310px] bg-offwhite"></div>
-                                    <div class="absolute bottom-full left-1/2 -translate-x-1/2 w-0.5 h-[310px] bg-offwhite"></div>
-                                {/if}
+<div class="flex flex-col min-h-screen z-0 scroll-smooth scrollbar-hidden relative touch-pinch-zoom -mt-[88px]" bind:this={sectionContainer}>
+	<MovePageArrow onClickHandler={handleArrowForwardClick} rotation={rotation} />
+	{#each work as experience, experienceIndex}
+		<section class="min-h-[100dvh] relative overflow-hidden pb-2">
+			<!-- background -->
+			<img
+				src={experience.backgroundImagePath}
+				alt=""
+				aria-hidden="true"
+				class={`absolute inset-x-0 -top-[88px] h-[calc(100%+88px)] w-full object-cover blur-[10px] opacity-50 transition-transform duration-700 ease-out will-change-transform ${experienceIndex === currentSection ? "scale-105" : "scale-110"}`}
+			/>
+			<!-- page tracking -->
+			<div class="fixed right-6 top-1/2 -translate-y-1/2 z-40 flex flex-col gap-y-3">
+				{#each work as _, dotIndex}
+					<span class={`h-2 w-2 rounded-full ${dotIndex === currentSection ? "bg-offwhite" : "bg-offwhite/25"}`}></span>
+				{/each}
+			</div>
+            <h1 class="fixed top-[88px] left-0 right-0 z-50 text-center text-5xl font-extrabold tracking-tight text-offwhite sm:text-6xl pointer-events-none">
+                my experience
+            </h1>
+
+			<!-- experience info -->
+            <div class="w-full relative z-10 min-h-[100dvh]">
+                <div class={`absolute inset-0 flex items-center justify-center transition-all duration-700 ease-out will-change-transform ${getTransformClasses(experienceIndex)}`}>
+                    <div class="flex min-h-[100dvh] w-full flex-col items-center justify-center gap-y-14 px-4 sm:px-6 lg:px-10 xl:flex-row xl:gap-x-40 xl:gap-y-0">
+                        <div class="flex items-center justify-center gap-x-6">
+                            <img
+                                alt={experience.logoAltText}
+                                src={experience.logoImagePath}
+                                class="w-[min(70vw,320px)] sm:w-[min(60vw,360px)] xl:w-[380px] object-contain"
+                            />
                         </div>
-                        <div class={`text-offwhite font-bold text-xl w-32`}>{project.year}</div> 
-                    </div>
-                    <div class="h-[600px] flex items-center lg:justify-center transition-opacity duration-1000 {currentProject === index ? "opacity-100" : "opacity-0"} flex-col lg:flex-row lg:w-[1800px]">
-                        <div class="flex flex-col items-center justify-end mb-6 lg:mb-0 lg:justify-center lg:w-[600px]">
-                            <a href={project?.link ?? ''} target="_blank">
-                                <img
-                                    alt={`${project.title} logo`}
-                                    src={project.image.path}
-                                    width={project.image.size}
-                                />
-                            </a>
-                        </div>
-                        <div class="flex flex-col w-full justify-end px-5 space-y-4 lg:w-1/3">
-                            <h3>{project.title}</h3>
-                            <h6>{project.description}</h6>
-                            <div class="flex gap-x-4 gap-y-3 flex-wrap w-full">
-                                {#each project.technologyBanners as technologyBanner}
-                                <TechnologyBanner
-                                    name={technologyBanner.name}
-                                    logo={technologyBanner.logo}
-                                />
-                                {/each}
+
+						<!-- roles info-->
+                        <div class="grid w-full max-w-xl grid-cols-[auto_1fr] gap-x-4 sm:gap-x-6 pl-6">
+                        {#each experience.roles as role, roleIndex}
+                            <div class="flex flex-col items-center">
+                                <div class={`h-[20px] w-[20px] rounded-full border-4 border-offwhite ${roleIndex === 0 ? "bg-transparent" : "bg-offwhite"}`}></div>
+                                <div class={`w-1 flex-1 ${roleIndex === experience.roles.length - 1 ? "bg-gradient-to-b from-offwhite to-transparent" : "bg-offwhite"}`}></div>
                             </div>
-                        </div>
+
+                            <div class="pb-8 last:pb-0 text-offwhite -mt-3">
+                                <div
+                                    class={`tracking-tight ${
+                                        roleIndex === 0
+                                            ? "font-extrabold text-2xl sm:text-3xl"
+                                            : roleIndex === 1
+                                                ? "font-bold text-xl sm:text-2xl"
+                                                : "font-bold text-base sm:text-lg"
+                                    }`}
+                                >
+                                    {role.title}
+                                </div>
+                                <div
+                                    class={`font-medium tracking-tight ${
+                                        roleIndex === 0
+                                            ? "text-lg sm:text-xl"
+                                            : roleIndex === 1
+                                                ? "text-base sm:text-lg"
+                                                : "text-xs sm:text-sm"
+                                    }`}
+                                >
+                                    {role.dateRange}
+                                </div>
+                            </div>
+                        {/each}
+                    </div>
                     </div>
                 </div>
-            {/each}
-        </div>
-	</div>
-	<Footer />
+			</div>
+		</section>
+	{/each}
 </div>
