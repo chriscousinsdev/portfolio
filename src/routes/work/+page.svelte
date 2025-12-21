@@ -126,7 +126,7 @@
 		}, 500);
 	};
 
-	const getSectionTransformClasses = (sectionIndex: number) => sectionIndex === currentSection ? "opacity-100 translate-y-0 scale-100" : "opacity-0 translate-y-6 scale-[0.98]"
+	const getTransformClasses = (sectionIndex: number) => sectionIndex === currentSection ? "opacity-100 translate-y-0 scale-100" : "opacity-0 translate-y-6 scale-[0.98]"
 </script>
 
 <div class="flex flex-col min-h-screen z-0 scroll-smooth scrollbar-hidden relative touch-pinch-zoom -mt-[88px]" bind:this={sectionContainer}>
@@ -152,14 +152,13 @@
 
 			<!-- experience info -->
             <div class="w-full relative z-10 min-h-[100dvh]">
-                <div class={`absolute inset-0 flex items-center justify-center transition-all duration-700 ease-out will-change-transform ${getSectionTransformClasses(experienceIndex)}`}>
+                <div class={`absolute inset-0 flex items-center justify-center transition-all duration-700 ease-out will-change-transform ${getTransformClasses(experienceIndex)}`}>
                     <div class="flex min-h-[100dvh] w-full flex-col items-center justify-center gap-y-14 px-4 sm:px-6 lg:px-10 xl:flex-row xl:gap-x-40 xl:gap-y-0">
                         <div class="flex items-center justify-center gap-x-6">
                             <img
                                 alt={experience.logoAltText}
                                 src={experience.logoImagePath}
                                 class="w-[min(70vw,320px)] sm:w-[min(60vw,360px)] xl:w-[380px] object-contain"
-                                loading="eager"
                             />
                         </div>
 

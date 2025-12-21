@@ -7,6 +7,7 @@
     import MovePageArrow from '$lib/components/MovePageArrow.svelte';
     import { page } from '$app/state';
 	import { afterNavigate } from '$app/navigation';
+	import { fade, scale } from 'svelte/transition';
 
     const computer_icon = '/assets/computer.png'
     const bio_icon = '/assets/bio.png'
@@ -25,7 +26,7 @@
     let sectionContainer: HTMLDivElement;
     let linksContainer: HTMLDivElement;
     let sections: NodeListOf<HTMLElement>;
-    let currentSection = page.state.links ? 2 : 0;
+    let currentSection = page.state.links ? 2 : -1;
     let rotation = page.state.links ? 180 : 0;
     let isScrolling = false;
     let startPointerY = 0;
@@ -36,6 +37,8 @@
         window.addEventListener("pointermove", handlePointerMove, { passive: false })
         window.addEventListener("pointerdown", handlePointerDown, { passive: false })
         typeWords()
+
+        currentSection = page.state.links ? 2 : 0;
     })
     
     afterNavigate(() => {
@@ -152,6 +155,12 @@
         let delay = isDeleting ? DELETING_SPEED : TYPING_SPEED;
         setTimeout(typeWords, delay);
     }
+
+	const getTransformClasses = (sectionIndex: number, currentSection: number) => {
+        return currentSection === sectionIndex ? "opacity-100 translate-y-0 scale-100" : "opacity-0 translate-y-6 scale-90"
+    }
+
+    const isBooksActive = (currentSectionIndex: number) => currentSectionIndex === 1 || currentSectionIndex === 2
 </script>
 
 <div class="flex flex-col min-h-screen z-0 scroll-smooth scrollbar-hidden relative touch-pinch-zoom" bind:this={sectionContainer}>
@@ -159,7 +168,11 @@
     <!-- first section, fullpage, landing -->
     <section class="min-h-[100dvh] pb-20 xl:pb-24 flex flex-col xl:flex-row justify-center items-center xl:gap-x-20 relative z-0 pointer-events-none">
         <div class="bg-tv aspect-square w-32 lg:w-72 blur-[100px] absolute top-1/2 left-1/2 xl:left-1/4 -translate-x-1/2 -translate-y-1/2 xl:-mt-6 -mt-28 xl:ml-6"></div>
-        <img alt="a large computer" src={computer_icon} class="w-[min(80vw,575px)] relative z-10"/>
+        <img
+            alt="a large computer"
+            src={computer_icon}
+            class={`w-[min(80vw,575px)] relative z-10 transition-all duration-700 ease-in-out ${getTransformClasses(0, currentSection)}`}
+        />
         <div class="flex flex-col gap-y-4 -mt-2 lg:mt-0 text-center lg:text-left">
             <h1>chriscousinsdev</h1>
             <div class="flex items-end justify-center lg:items-center lg:justify-start">
@@ -169,27 +182,27 @@
         </div>
     </section>
     <!-- second section, fullpage, about me and my work subsections -->
-    <section class="grid grid-cols-1 xl:grid-cols-2 xl:grid-rows-2 gap-y-6 xl:gap-y-0 xl:gap-x-20 min-h-[100dvh]">
+    <section class="grid grid-cols-1 xl:grid-cols-[0.9fr_1.1fr] xl:grid-rows-2 gap-y-0 xl:gap-y-0 xl:gap-x-20 min-h-[100dvh]">
         <div class="flex flex-col justify-center space-y-2 order-0 xl:order-1 items-center xl:items-end">
             <h3>about me</h3>
             <h5>some of my skills & interests</h5>
         </div>
-        <div class="flex items-center justify-center xl:justify-start order-1 xl:order-0">
-            <img alt="a block of code" src={bio_icon} class="w-[min(80vw,575px)]"/>
+        <div class="flex items-start justify-center xl:justify-start order-1 xl:order-0">
+            <img alt="a block of code" src={bio_icon} class="w-[min(80vw,575px)] transition-all duration-700 ease-in-out ${getTransformClasses(1, currentSection)}"/>
         </div>
         <div class="order-2 flex flex-col justify-center items-center xl:items-end space-y-2">
             <h3>my work</h3>
-            <h5>current and past projects</h5>
+            <h5>experience and past positions</h5>
         </div>
-        <div class="order-3 xl:order-2 flex items-center justify-center xl:justify-start">
+        <div class="order-3 xl:order-2 flex items-start justify-center xl:justify-start">
             <a href="work">
-                <img alt="a stack of books" src={books_icon} class="w-[min(60vw,300px)]"/>
+                <img alt="a stack of books" src={books_icon} class="w-[min(60vw,300px)] transition-all duration-700 ease-in-out ${getTransformClasses(isBooksActive(currentSection) ? 1 : -1, 1)}"/>
             </a>
         </div>
     </section>
     <!-- third section, halfpage, links subsection -->
     <section class="min-h-[50dvh] flex items-center justify-center px-6">
-        <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-y-10 lg:gap-y-0 lg:gap-x-20 items-center">
+        <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr] gap-y-10 lg:gap-y-0 lg:gap-x-20 items-center">
             <div class="flex flex-col items-center text-center lg:items-end lg:text-right" id="links" bind:this={linksContainer}>
                 <h3 class="leading-none">my links</h3>
                 <h5 class="mt-2">feel free to reach out</h5>

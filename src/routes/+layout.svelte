@@ -31,7 +31,7 @@
 >
 	<a href="/">home</a>
 	<a href="/work">work</a>
-	<a href="/" onclick={handleLinksClick}>my links</a>
+	<a href="/" onclick={handleLinksClick}>links</a>
 </nav>
 
 {#if isWorkPage}
