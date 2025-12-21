@@ -1,3 +1,7 @@
+<svelte:head>
+    <title>chriscousinsdev</title> 
+</svelte:head>
+
 <script lang="ts">
 	import { onMount } from "svelte";
 	import MovePageArrow from "$lib/components/MovePageArrow.svelte";
@@ -17,8 +21,8 @@
 
 	const work: WorkExperience[] = [
 		{
-			backgroundImagePath: "/assets/work/dariel_background.png",
-			logoImagePath: "/assets/work/dariel_logo.png",
+			backgroundImagePath: "/assets/work/dariel_background.webp",
+			logoImagePath: "/assets/work/dariel_logo.webp",
 			logoAltText: "Dariel logo",
 			roles: [
 				{
@@ -28,8 +32,8 @@
 			]
 		},
 		{
-			backgroundImagePath: "/assets/work/l&l_background.png",
-			logoImagePath: "/assets/work/l&l_logo.png",
+			backgroundImagePath: "/assets/work/l&l_background.webp",
+			logoImagePath: "/assets/work/l&l_logo.webp",
 			logoAltText: "L&L Interactive logo",
 			roles: [
 				{

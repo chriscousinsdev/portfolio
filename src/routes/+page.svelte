@@ -7,11 +7,10 @@
     import MovePageArrow from '$lib/components/MovePageArrow.svelte';
     import { page } from '$app/state';
 	import { afterNavigate } from '$app/navigation';
-	import { fade, scale } from 'svelte/transition';
 
-    const computer_icon = '/assets/computer.png'
-    const bio_icon = '/assets/bio.png'
-    const books_icon = '/assets/books.png'
+    const computer_icon = '/assets/computer.webp'
+    const bio_icon = '/assets/bio.webp'
+    const books_icon = '/assets/books.webp'
     const linkedin_icon = '/assets/linkedin.png'
     const email_icon = '/assets/mail.png'
     const github_icon = '/assets/github.png'
@@ -172,6 +171,8 @@
             alt="a large computer"
             src={computer_icon}
             class={`w-[min(80vw,575px)] relative z-10 transition-all duration-700 ease-in-out ${getTransformClasses(0, currentSection)}`}
+            fetchpriority="high"
+            decoding="async"
         />
         <div class="flex flex-col gap-y-4 -mt-2 lg:mt-0 text-center lg:text-left">
             <h1>chriscousinsdev</h1>
@@ -187,14 +188,14 @@
             <h3>about me</h3>
             <h5>some of my skills & interests</h5>
         </div>
-        <div class="flex items-start justify-center xl:justify-start order-1 xl:order-0">
+        <div class="flex items-start justify-center xl:items-center xl:justify-start order-1 xl:order-0">
             <img alt="a block of code" src={bio_icon} class="w-[min(80vw,575px)] transition-all duration-700 ease-in-out ${getTransformClasses(1, currentSection)}"/>
         </div>
         <div class="order-2 flex flex-col justify-center items-center xl:items-end space-y-2">
             <h3>my work</h3>
             <h5>experience and past positions</h5>
         </div>
-        <div class="order-3 xl:order-2 flex items-start justify-center xl:justify-start">
+        <div class="order-3 xl:order-2 flex items-start xl:items-center justify-center xl:justify-start">
             <a href="work">
                 <img alt="a stack of books" src={books_icon} class="w-[min(60vw,300px)] transition-all duration-700 ease-in-out ${getTransformClasses(isBooksActive(currentSection) ? 1 : -1, 1)}"/>
             </a>
