@@ -5,6 +5,7 @@
 <script lang="ts">
 	import { onMount } from "svelte";
 	import MovePageArrow from "$lib/components/MovePageArrow.svelte";
+	import { createScrollController } from "$lib/scroll/CreateScrollController";
 
 	type WorkRole = {
 		title: string;
@@ -53,87 +54,38 @@
 	let currentSection = 0;
 	let rotation = 0;
 	let isScrolling = false;
-	let startPointerY = 0;
 
+	let scrollController: ReturnType<typeof createScrollController>;
+	
 	onMount(() => {
 		sections = sectionContainer.querySelectorAll("section");
-		window.addEventListener("wheel", handleWheel, { passive: false });
-		window.addEventListener("pointermove", handlePointerMove, { passive: false });
-		window.addEventListener("pointerdown", handlePointerDown, { passive: false });
+	
+		scrollController = createScrollController({
+			getSections: () => sections,
+			getNavbarOffsetPixels: (currentSectionIndex) => currentSectionIndex === 0 ? 88 : 0,
+			getRotationDegrees: (currentSectionIndex, sectionCount) => currentSectionIndex === sectionCount - 1 ? 180 : 0,
+			setCurrentSectionIndex: (sectionIndex) => { currentSection = sectionIndex },
+			setRotationDegrees: (rotationDegrees) => { rotation = rotationDegrees },
+			getIsScrolling: () => isScrolling,
+			setIsScrolling: (nextIsScrolling) => { isScrolling = nextIsScrolling },
+			getCurrentSectionIndex: () => currentSection
+		});
+		
+		scrollController.attach();
+
+		return () => {
+			scrollController.detach();
+		}
 	});
 
 	const handleArrowForwardClick = () => {
-		if (isScrolling) return;
-		isScrolling = true;
-        //update visible section and arrow direction
-		currentSection !== sections.length - 1 ? currentSection++ : (currentSection = 0);
-		rotation = currentSection === sections.length - 1 ? 180 : 0;
-
-		scrollToSection();
-	};
-
-	const handleWheel = (event: WheelEvent) => {
-		event.preventDefault();
-		if (isScrolling) return;
-		isScrolling = true;
-
-		if (event.deltaY > 0) {
-            //scrolling down
-			if (currentSection < sections.length - 1) currentSection++;
-		} else {
-			//scrolling up
-			if (currentSection > 0) currentSection--;
-		}
-
-		rotation = currentSection === sections.length - 1 ? 180 : 0;
-		scrollToSection();
-	};
-
-	const handlePointerDown = (event: PointerEvent) => {
-		if (event.pointerType !== "touch") return;
-		startPointerY = event.clientY;
-	};
-
-	const handlePointerMove = (event: PointerEvent) => {
-		event.preventDefault();
-		if (isScrolling || event.pointerType !== "touch") return;
-		isScrolling = true;
-
-		const deltaY = event.clientY - startPointerY;
-		if (deltaY < 0) {
-			//scrolling down
-			if (currentSection < sections.length - 1) currentSection++;
-		} else {
-			//scrolling up
-			if (currentSection > 0) currentSection--;
-		}
-
-		rotation = currentSection === sections.length - 1 ? 180 : 0;
-		scrollToSection();
-	};
-
-	const scrollToSection = () => {
-		const selectedSection = sections.item(currentSection);
-		if (!selectedSection) return;
-
-		let offset = currentSection === 0 ? 88 : 0;
-
-		//scroll to relevant section taking into account navbar set
-		const rect = selectedSection.getBoundingClientRect();
-		let scrollPosition = window.scrollY + rect.top - offset;
-
-		window.scrollTo({ top: scrollPosition, behavior: "smooth" });
-
-		//debounce multiple scrolls
-		setTimeout(() => {
-			isScrolling = false;
-		}, 500);
+		scrollController?.snapForward();
 	};
 
 	const getTransformClasses = (sectionIndex: number) => sectionIndex === currentSection ? "opacity-100 translate-y-0 scale-100" : "opacity-0 translate-y-6 scale-[0.98]"
 </script>
 
-<div class="flex flex-col min-h-screen z-0 scroll-smooth scrollbar-hidden relative touch-pinch-zoom -mt-[88px]" bind:this={sectionContainer}>
+<div class="flex flex-col min-h-screen z-0 scroll-smooth scrollbar-hidden relative touch-none overscroll-none -mt-[56px] lg:-mt-[88px]" bind:this={sectionContainer}>
 	<MovePageArrow onClickHandler={handleArrowForwardClick} rotation={rotation} />
 	{#each work as experience, experienceIndex}
 		<section class="min-h-[100dvh] relative overflow-hidden pb-2">
@@ -142,7 +94,7 @@
 				src={experience.backgroundImagePath}
 				alt=""
 				aria-hidden="true"
-				class={`absolute inset-x-0 -top-[88px] h-[calc(100%+88px)] w-full object-cover blur-[10px] opacity-50 transition-transform duration-700 ease-out will-change-transform ${experienceIndex === currentSection ? "scale-105" : "scale-110"}`}
+				class={`absolute inset-x-0 lg:-top-[88px] lg:h-[calc(100%+88px)] -top-[56px] h-[calc(100%+56px)] w-full object-cover blur-[10px] opacity-50 transition-transform duration-700 ease-in-out will-change-transform ${experienceIndex === currentSection ? "scale-105" : "scale-110"}`}
 			/>
 			<!-- page tracking -->
 			<div class="fixed right-6 top-1/2 -translate-y-1/2 z-40 flex flex-col gap-y-3">
@@ -150,19 +102,19 @@
 					<span class={`h-2 w-2 rounded-full ${dotIndex === currentSection ? "bg-offwhite" : "bg-offwhite/25"}`}></span>
 				{/each}
 			</div>
-            <h1 class="fixed top-[88px] left-0 right-0 z-50 text-center text-5xl font-extrabold tracking-tight text-offwhite sm:text-6xl pointer-events-none">
+            <h1 class="fixed top-[56px] lg:top-[88px] left-0 right-0 z-50 text-center text-4xl font-extrabold tracking-tight text-offwhite sm:text-5xl lg:text-6xl pointer-events-none">
                 my experience
             </h1>
 
 			<!-- experience info -->
             <div class="w-full relative z-10 min-h-[100dvh]">
-                <div class={`absolute inset-0 flex items-center justify-center transition-all duration-700 ease-out will-change-transform ${getTransformClasses(experienceIndex)}`}>
+                <div class={`absolute inset-0 flex items-center justify-center transition-all duration-700 ease-in-out will-change-transform ${getTransformClasses(experienceIndex)}`}>
                     <div class="flex min-h-[100dvh] w-full flex-col items-center justify-center gap-y-14 px-4 sm:px-6 lg:px-10 xl:flex-row xl:gap-x-40 xl:gap-y-0">
                         <div class="flex items-center justify-center gap-x-6">
                             <img
                                 alt={experience.logoAltText}
                                 src={experience.logoImagePath}
-                                class="w-[min(70vw,320px)] sm:w-[min(60vw,360px)] xl:w-[380px] object-contain"
+                                class="w-[min(60vw,280px)] sm:w-[min(60vw,360px)] xl:w-[380px] object-contain"
                             />
                         </div>
 

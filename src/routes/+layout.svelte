@@ -11,7 +11,7 @@
 		goto('/', { state: { links: true }})
 	}
 
-	const isWorkPage = $derived(page.url.pathname === "/work")
+	const isWorkPage = $derived(page.url.pathname === "/work/")
 
 	onNavigate((navigation) => {
 		if (!document.startViewTransition) return
@@ -25,7 +25,7 @@
 </script>
 
 <nav 
-	class={`flex flex-wrap justify-center items-center font-bold relative z-50 text-center px-4 text-sm sm:text-base md:text-lg lg:text-xl gap-x-16 sm:gap-x-20 lg:gap-x-32 gap-y-2 pt-8 pb-7
+	class={`flex flex-wrap justify-center items-center font-bold relative z-50 text-center px-4 text-sm sm:text-base md:text-lg lg:text-xl gap-x-16 sm:gap-x-20 lg:gap-x-32 gap-y-2 pt-5 pb-4 lg:pt-8 lg:pb-7
 		${isWorkPage ? "sticky top-0" : ""}
 	`}
 >

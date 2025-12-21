@@ -7,6 +7,7 @@
     import MovePageArrow from '$lib/components/MovePageArrow.svelte';
     import { page } from '$app/state';
 	import { afterNavigate } from '$app/navigation';
+	import { createScrollController } from '$lib/scroll/CreateScrollController';
 
     const computer_icon = '/assets/computer.webp'
     const bio_icon = '/assets/bio.webp'
@@ -28,91 +29,45 @@
     let currentSection = page.state.links ? 2 : -1;
     let rotation = page.state.links ? 180 : 0;
     let isScrolling = false;
-    let startPointerY = 0;
+
+    let scrollController: ReturnType<typeof createScrollController>;
 
     onMount(() => {
         sections = sectionContainer.querySelectorAll("section");
-        window.addEventListener("wheel", handleWheel, { passive: false })
-        window.addEventListener("pointermove", handlePointerMove, { passive: false })
-        window.addEventListener("pointerdown", handlePointerDown, { passive: false })
-        typeWords()
 
+        scrollController = createScrollController({
+            getSections: () => sections,
+            getNavbarOffsetPixels: (currentSectionIndex) => currentSectionIndex === 0 ? 88 : 0,
+            getRotationDegrees: (currentSectionIndex) => currentSectionIndex === 2 ? 180 : 0,
+            setCurrentSectionIndex: (sectionIndex) => { currentSection = sectionIndex },
+            setRotationDegrees: (rotationDegrees) => { rotation = rotationDegrees },
+            getIsScrolling: () => isScrolling,
+            setIsScrolling: (nextIsScrolling) => { isScrolling = nextIsScrolling },
+            getCurrentSectionIndex: () => currentSection
+        })
+
+        scrollController.attach();
+
+        typeWords()
         currentSection = page.state.links ? 2 : 0;
+        rotation = currentSection === 2 ? 180 : 0;
+    
+        return () => {
+            scrollController.detach();
+        }
     })
     
     afterNavigate(() => {
         // check links state and scroll to section if true
         if (page.state.links) {
-            linksContainer.scrollIntoView({ behavior: 'smooth' });
+            scrollController?.scrollToSectionIndex(2);
             rotation = 180;
             currentSection = 2;
         }
     })
 
     const handleArrowForwardClick = () => {
-        if (isScrolling) return;
-        isScrolling = true;
-        //update visible section and arrow direction
-        currentSection !== 2 ? currentSection++ : currentSection = 0
-        rotation = currentSection === 2 ? 180 : 0;
-        scrollToSection()
-    }
-
-    const handleWheel = (event: WheelEvent) => {
-        event.preventDefault();
-        if (isScrolling) return;
-        isScrolling = true;
-        
-        if (event.deltaY > 0) {
-            //scrolling down
-            if (currentSection < sections.length - 1) currentSection++;
-        } else {
-            //scrolling up
-            if (currentSection > 0) currentSection--;
-        }
-
-        rotation = currentSection === 2 ? 180 : 0;
-        scrollToSection()
-    } 
-
-    const handlePointerDown = (event: PointerEvent) => {
-        if (event.pointerType !== 'touch') return;
-        startPointerY = event.clientY;
-    }
-    
-    const handlePointerMove = (event: PointerEvent) => {
-        event.preventDefault();
-        if (isScrolling || event.pointerType !== 'touch') return;
-        isScrolling = true;
-        const deltaY = event.clientY - startPointerY
-        if (deltaY < 0) {
-            //scrolling down
-            if (currentSection < sections.length - 1) currentSection++;
-        } else {
-            //scrolling up
-            if (currentSection > 0) currentSection--;
-        }
-        rotation = currentSection === 2 ? 180 : 0;
-        scrollToSection()
-    }
-
-    const scrollToSection = () => {
-        const selectedSection = sections.item(currentSection)
-        if (!selectedSection) return
-
-        let offset = 0;
-        if (currentSection === 0) offset = 88
-
-        //scroll to the relevant section using navbar offset
-        const rect = selectedSection.getBoundingClientRect();
-        const scrollPosition = window.scrollY + rect.top - offset;
-
-        window.scrollTo({ top: scrollPosition, behavior: "smooth" });
-
-        //debounce multiple scrolls
-        setTimeout(() => {
-            isScrolling = false;
-        }, 500)
+        scrollController?.snapForward();
     }
 
     let typedText: HTMLHeadingElement;
@@ -162,7 +117,7 @@
     const isBooksActive = (currentSectionIndex: number) => currentSectionIndex === 1 || currentSectionIndex === 2
 </script>
 
-<div class="flex flex-col min-h-screen z-0 scroll-smooth scrollbar-hidden relative touch-pinch-zoom" bind:this={sectionContainer}>
+<div class="flex flex-col min-h-screen z-0 scroll-smooth scrollbar-hidden relative touch-none overscroll-none" bind:this={sectionContainer}>
     <MovePageArrow onClickHandler={handleArrowForwardClick} rotation={rotation}/>
     <!-- first section, fullpage, landing -->
     <section class="min-h-[100dvh] pb-20 xl:pb-24 flex flex-col xl:flex-row justify-center items-center xl:gap-x-20 relative z-0 pointer-events-none">
@@ -202,7 +157,7 @@
         </div>
     </section>
     <!-- third section, halfpage, links subsection -->
-    <section class="min-h-[50dvh] flex items-center justify-center px-6">
+    <section class="min-h-[50dvh] flex items-center justify-center px-6 pb-[calc(5rem+env(safe-area-inset-bottom))]">
         <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr] gap-y-10 lg:gap-y-0 lg:gap-x-20 items-center">
             <div class="flex flex-col items-center text-center lg:items-end lg:text-right" id="links" bind:this={linksContainer}>
                 <h3 class="leading-none">my links</h3>
