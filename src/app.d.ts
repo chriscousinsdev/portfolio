@@ -5,9 +5,7 @@ declare global {
 		// interface Error {}
 		// interface Locals {}
 		// interface PageData {}
-		interface PageState {
-			links: boolean;
-		}
+		// interface PageState {}
 		// interface Platform {}
 	}
 }

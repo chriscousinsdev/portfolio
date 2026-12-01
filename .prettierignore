@@ -2,3 +2,10 @@
 package-lock.json
 pnpm-lock.yaml
 yarn.lock
+
+# Packed scene files
+/static/scenes
+/src/lib/scenes/manifest.json
+
+# Asset tooling
+/tools/scene-assets/package-lock.json

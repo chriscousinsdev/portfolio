@@ -1,67 +1,58 @@
-@import 'tailwindcss/base';
-@import 'tailwindcss/components';
-@import 'tailwindcss/utilities';
-
-@layer base {
-	h1 {
-		@apply text-4xl font-black;
-	}
-	h2 {
-		@apply text-3xl font-black;
-	}
-	h3 {
-		@apply text-4xl font-bold;
-	}
-	h4 {
-		@apply text-xl font-bold;
-	}
-	h5 {
-		@apply text-2xl font-medium;
-	}
-	h6 {
-		@apply text-xl font-medium;
-	}
-
-	/* >1024px */
-	@screen lg {
-		h1 {
-			@apply text-8xl font-black;
-		}
-		h2 {
-			@apply text-6xl font-black;
-		}
-		h3 {
-			@apply text-6xl font-bold;
-		}
-		h4 {
-			@apply text-3xl font-bold;
-		}
-		h5 {
-			@apply text-3xl font-medium;
-		}
-		h6 {
-			@apply text-2xl font-medium;
-		}
-	}
+@font-face {
+	font-family: 'Inter';
+	font-style: normal;
+	font-weight: 100 900;
+	font-display: swap;
+	src: url('../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2')
+		format('woff2-variations');
+}
+/* Arial reshaped to Inter's measurements, so text does not move when Inter arrives */
+@font-face {
+	font-family: 'Inter Fallback';
+	src: local('Arial');
+	size-adjust: 107.4%;
+	ascent-override: 90.2%;
+	descent-override: 22.5%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: 'Booster Polygonal';
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src: url('./lib/fonts/booster-polygonal.woff2') format('woff2');
 }
 
-@layer utilities {
-	.lg-translate-y-dynamic {
-		transform: translateY(var(--offsetValue));
-	}
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
 }
-
+html {
+	overflow-x: clip;
+	background: #0d0d0d;
+	color-scheme: dark;
+	-webkit-text-size-adjust: 100%;
+}
 body {
-	scrollbar-width: none;
-	-ms-overflow-style: none;
+	margin: 0;
+	/* the neighbouring projects wait just off either side of the screen */
+	overflow-x: clip;
+	background: #0d0d0d;
+	color: #fff8ef;
+	font-family: Inter, 'Inter Fallback', system-ui, sans-serif;
+	-webkit-font-smoothing: antialiased;
+}
+a {
+	color: #fff8ef;
+	text-decoration: none;
+}
+a:hover {
+	color: #fff;
 }
 
-body::-webkit-scrollbar {
+/* poster capture (dev only): the scene with nothing over it */
+html.shot .still,
+html.shot .page > :not(.scene) {
 	display: none;
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-	animation-duration: 300ms;
-	animation-timing-function: ease;
 }
