@@ -23,6 +23,13 @@ export default ts.config(
 		}
 	},
 	{
+		// the 3D scenes are plain three.js scripts, kept close to how they were authored
+		files: ['src/lib/scenes/*.js'],
+		rules: {
+			'@typescript-eslint/ban-ts-comment': 'off'
+		}
+	},
+	{
 		files: ['**/*.svelte'],
 
 		languageOptions: {
